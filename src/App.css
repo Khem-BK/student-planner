@@ -921,3 +921,10 @@ button.link-button:disabled {
     grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
   }
 }
+/* No "Break into steps" link on finished assignments */
+.done .subtask-links {
+  display: none;
+}
+.clear-completed {
+  margin: 8px 0;
+}

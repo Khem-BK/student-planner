@@ -128,6 +128,13 @@ function App() {
   function deleteForever(id) {
     setAssignments(assignments.filter((a) => a.id !== id))
   }
+  // Move every completed assignment to the trash at once
+  function clearCompleted() {
+    const now = Date.now()
+    setAssignments(
+      assignments.map((a) => (a.completed && !a.deletedAt ? { ...a, deletedAt: now } : a))
+    )
+  }
 
   function emptyTrash() {
     const sure = window.confirm(
@@ -150,7 +157,8 @@ function App() {
   const trashed = assignments.filter((a) => a.deletedAt)
   const courses = getCourses(active)
   const shown = sortAssignments(filterAssignments(active, courseFilter, statusFilter), sortBy)
-  const current = shown.filter((a) => !isOld(a))
+  const current = shown.filter((a) => !isOld(a) && (statusFilter === 'done' || !a.completed))
+  const completed = statusFilter === 'done' ? [] : shown.filter((a) => !isOld(a) && a.completed)
   const older = shown.filter((a) => isOld(a))
 
   function renderList(list) {
@@ -261,7 +269,25 @@ function App() {
 
                   {shown.length === 0 && <p>No assignments match these filters.</p>}
                   {shown.length > 0 && current.length === 0 && <p>Nothing due right now.</p>}
+                  {statusFilter === 'done' && current.length > 0 && (
+                    <button type="button" className="small danger clear-completed" onClick={clearCompleted}>
+                      Move all completed to trash
+                    </button>
+                  )}
                   {current.length > 0 && renderList(current)}
+                  {completed.length > 0 && (
+                    <details className="older">
+                      <summary>Completed ({completed.length})</summary>
+                      <button
+                        type="button"
+                        className="small danger clear-completed"
+                        onClick={clearCompleted}
+                      >
+                        Move all completed to trash
+                      </button>
+                      {renderList(completed)}
+                    </details>
+                  )}
 
                   {older.length > 0 && (
                     <details className="older">
